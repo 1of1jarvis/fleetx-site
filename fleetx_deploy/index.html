@@ -11,6 +11,7 @@
   html { scroll-behavior:smooth; }
   body { background:var(--black); color:var(--white); font-family:'Montserrat',sans-serif; font-weight:300; overflow-x:hidden; cursor:none; }
 
+  /* cursor — NO transition on either element for zero lag */
   .cursor { width:8px; height:8px; background:var(--gold); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9999; will-change:transform; }
   .cursor-ring { width:30px; height:30px; border:1px solid rgba(201,168,76,0.5); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9998; will-change:transform; }
 
@@ -61,64 +62,28 @@
   .filter-tab.active,.filter-tab:hover { border-color:var(--gold); color:var(--gold); }
   .fleet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
 
-  /* Car card — cursor pointer to signal clickability */
-  .car-card { background:var(--gray); position:relative; overflow:hidden; transition:transform 0.4s ease; display:none; cursor:pointer; }
+  .car-card { background:#111; position:relative; overflow:hidden; transition:transform 0.4s ease; display:none; }
   .car-card.visible { display:block; }
   .car-card:hover { transform:translateY(-4px); }
-  .car-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(201,168,76,0.04),transparent); opacity:0; transition:opacity 0.4s; z-index:1; pointer-events:none; }
+  .car-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(201,168,76,0.04),transparent); opacity:0; transition:opacity 0.4s; z-index:1; }
   .car-card:hover::before { opacity:1; }
 
-  /* Fixed image: no duplicates, correct crop */
-  .car-image { width:100%; aspect-ratio:16/9; overflow:hidden; background:#0d0d0d; position:relative; }
-  .car-image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 60%; display:block; transition:transform 0.5s ease; }
-  .car-card:hover .car-image img { transform:scale(1.04); }
+  .car-image { width:100%; height:220px; overflow:hidden; background:#080808; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .car-image img { width:100%; height:100%; object-fit:contain; object-position:center; display:block; transition:transform 0.5s ease; padding:16px; }
+  .car-card:hover .car-image img { transform:scale(1.06); }
+  .car-card { background:#111; }
 
-  /* "View Details" hover overlay */
-  .car-overlay { position:absolute; inset:0; background:rgba(8,8,8,0.55); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity 0.35s ease; z-index:3; }
-  .car-overlay-label { font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--white); border:1px solid rgba(201,168,76,0.7); padding:10px 24px; }
-  .car-card:hover .car-overlay { opacity:1; }
-
-  .car-info { padding:26px 28px 22px; position:relative; z-index:2; }
+  .car-info { padding:24px 28px 22px; position:relative; z-index:2; background:#111; }
   .car-category { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
   .car-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; line-height:1.2; margin-bottom:6px; }
-  .car-year-badge { font-size:10px; letter-spacing:0.15em; color:var(--text-muted); margin-bottom:4px; }
-  .car-divider { width:30px; height:1px; background:var(--gold); opacity:0.4; margin:14px 0; }
-  .car-card-footer { display:flex; justify-content:space-between; align-items:center; }
-  .car-price-tag { font-family:'Cormorant Garamond',serif; font-size:16px; color:var(--gold); }
-  .book-link { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); text-decoration:none; transition:opacity 0.3s; }
+  .car-divider { width:30px; height:1px; background:var(--gold); opacity:0.4; margin-bottom:20px; }
+  .car-card-footer { margin-top:22px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center; }
+  .book-link { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); text-decoration:none; transition:opacity 0.3s; cursor:pointer; }
   .book-link:hover { opacity:0.7; }
 
   .show-more-wrap { text-align:center; margin-top:48px; }
   .show-more-btn { background:transparent; border:1px solid rgba(255,255,255,0.15); color:var(--white); padding:14px 40px; font-family:'Montserrat',sans-serif; font-size:10px; letter-spacing:0.25em; text-transform:uppercase; cursor:pointer; transition:all 0.3s; }
   .show-more-btn:hover { border-color:var(--gold); color:var(--gold); }
-
-  /* ── MODAL ── */
-  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:500; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.35s ease; padding:20px; }
-  .modal-overlay.open { opacity:1; pointer-events:all; }
-  .modal { background:var(--gray); max-width:900px; width:100%; max-height:90vh; overflow-y:auto; position:relative; transform:translateY(24px); transition:transform 0.35s ease; display:flex; flex-direction:column; }
-  .modal-overlay.open .modal { transform:translateY(0); }
-  .modal-close { position:absolute; top:20px; right:20px; background:rgba(8,8,8,0.6); border:1px solid rgba(255,255,255,0.1); color:var(--white); width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; z-index:10; transition:border-color 0.3s,color 0.3s; }
-  .modal-close:hover { border-color:var(--gold); color:var(--gold); }
-  .modal-image { width:100%; aspect-ratio:16/7; overflow:hidden; position:relative; flex-shrink:0; background:#0d0d0d; }
-  .modal-image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 60%; display:block; }
-  .modal-image-gradient { position:absolute; bottom:0; left:0; right:0; height:40%; background:linear-gradient(to top,var(--gray),transparent); }
-  .modal-body { padding:40px 44px 44px; }
-  .modal-cat { font-size:9px; letter-spacing:0.4em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
-  .modal-name { font-family:'Cormorant Garamond',serif; font-size:clamp(32px,4vw,48px); font-weight:300; line-height:1.05; margin-bottom:8px; }
-  .modal-year-color { font-size:11px; letter-spacing:0.15em; color:var(--text-muted); margin-bottom:24px; }
-  .modal-divider { width:48px; height:1px; background:var(--gold); opacity:0.5; margin-bottom:28px; }
-  .modal-desc { font-size:13px; line-height:1.9; color:#aaa; margin-bottom:36px; }
-  .modal-specs { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:rgba(255,255,255,0.06); margin-bottom:36px; }
-  .spec-item { background:var(--gray); padding:18px 20px; }
-  .spec-label { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
-  .spec-value { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--white); }
-  .spec-value em { color:var(--gold); font-style:normal; }
-  .modal-actions { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
-  .modal-wa-btn { display:inline-flex; align-items:center; gap:12px; background:#25D366; color:#fff; padding:16px 40px; font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:0.25em; text-transform:uppercase; text-decoration:none; transition:opacity 0.3s; }
-  .modal-wa-btn:hover { opacity:0.85; }
-  .modal-wa-btn svg { width:18px; height:18px; flex-shrink:0; }
-  .modal-features { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:36px; }
-  .feature-tag { font-size:9px; letter-spacing:0.2em; text-transform:uppercase; border:1px solid rgba(201,168,76,0.25); color:var(--text-muted); padding:6px 14px; }
 
   .how-section { background:var(--gray); position:relative; overflow:hidden; }
   .how-section::before { content:''; position:absolute; top:-200px; right:-200px; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle,rgba(201,168,76,0.05),transparent 70%); }
@@ -156,7 +121,15 @@
     section{padding:80px 24px} .fleet-grid{grid-template-columns:1fr} .steps-grid{grid-template-columns:1fr 1fr;gap:32px}
     .fleet-header{flex-direction:column;align-items:flex-start;gap:24px} footer{flex-direction:column;gap:16px;text-align:center}
     .contact-alt-links{flex-direction:column;gap:24px} .wa-btn{padding:18px 32px}
-    .modal-body{padding:24px} .modal-specs{grid-template-columns:repeat(2,1fr)} .modal-name{font-size:28px}
+  }
+
+  .spec-box { background:#111; padding:16px 20px; }
+  .spec-label { font-size:9px; letter-spacing:0.25em; text-transform:uppercase; color:#888; margin-bottom:6px; }
+  .spec-value { font-family:'Cormorant Garamond',serif; font-size:20px; color:#f5f5f0; font-weight:300; }
+  @media(max-width:768px) {
+    #modalBox { margin:0; min-height:100vh; }
+    #modalBox > div:last-child { padding:24px 20px 0; }
+    #modalSpecs { grid-template-columns:1fr 1fr; }
   }
 </style>
 </head>
@@ -164,32 +137,6 @@
 
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"></div>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-  <div class="modal" id="modal">
-    <button class="modal-close" onclick="closeModalBtn()">✕</button>
-    <div class="modal-image">
-      <img id="modalImg" src="" alt="">
-      <div class="modal-image-gradient"></div>
-    </div>
-    <div class="modal-body">
-      <div class="modal-cat" id="modalCat"></div>
-      <div class="modal-name" id="modalName"></div>
-      <div class="modal-year-color" id="modalYearColor"></div>
-      <div class="modal-divider"></div>
-      <p class="modal-desc" id="modalDesc"></p>
-      <div class="modal-features" id="modalFeatures"></div>
-      <div class="modal-specs" id="modalSpecs"></div>
-      <div class="modal-actions">
-        <a id="modalWaBtn" href="#" target="_blank" rel="noopener" class="modal-wa-btn">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          Enquire on WhatsApp
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
 
 <nav>
   <a href="#" class="logo">FLEET<span>X</span></a>
@@ -295,7 +242,7 @@
 </footer>
 
 <script>
-// Cursor
+// Cursor — both elements move instantly via rAF, zero lag
 var cursorEl = document.getElementById('cursor');
 var ringEl   = document.getElementById('cursorRing');
 document.addEventListener('mousemove', function(e) {
@@ -303,6 +250,8 @@ document.addEventListener('mousemove', function(e) {
   ringEl.style.transform   = 'translate(' + (e.clientX - 15) + 'px,' + (e.clientY - 15) + 'px)';
 });
 
+// WhatsApp number — hidden in JS, never in HTML markup
+// TO ACTIVATE: replace the Xs below with your real number (no + or spaces)
 var WA = '46720012114';
 function waUrl(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg || 'Hello, I would like to enquire about a vehicle.'); }
 document.getElementById('waMainBtn').href = waUrl('Hello, I would like to enquire about a vehicle from Fleet Exchange.');
@@ -315,273 +264,54 @@ document.getElementById('heroQuoteBtn').rel = 'noopener';
 document.getElementById('waMainBtn').target = '_blank';
 document.getElementById('waMainBtn').rel = 'noopener';
 
-// ── CAR DATA ──
-// desc, specs:{power,acceleration,topSpeed}, features[]
-var CAR_DETAILS = {
-  'McLaren Artura': {
-    desc: 'The McLaren Artura represents a new chapter in McLaren\'s history — a high-performance hybrid supercar combining a twin-turbocharged V6 with an electric motor. Delivering breathtaking performance with an exotic soundtrack, it\'s lighter, faster, and more connected than anything before it.',
-    specs: { power:'671 hp', acceleration:'0–100 in 3.0s', topSpeed:'330 km/h' },
-    features: ['Carbon Fibre Monocoque', 'Hybrid Powertrain', 'Active Aerodynamics', 'Track Telemetry', 'Bowers & Wilkins Audio']
-  },
-  'Lamborghini SVJ': {
-    desc: 'The Lamborghini Aventador SVJ is the pinnacle of naturally-aspirated V12 performance. With ALA 2.0 active aerodynamics and the Nürburgring lap record under its belt, this is a machine built at the absolute limit of what a road car can be.',
-    specs: { power:'770 hp', acceleration:'0–100 in 2.8s', topSpeed:'350 km/h' },
-    features: ['V12 Naturally Aspirated', 'ALA 2.0 Aerodynamics', 'Carbon Ceramic Brakes', 'Pushrod Suspension', 'Full Carbon Fibre Body']
-  },
-  'Lamborghini Urus S': {
-    desc: 'The Lamborghini Urus S is the world\'s most powerful luxury SUV, fusing Lamborghini\'s supercar DNA with everyday usability. A twin-turbocharged V8 delivers explosive performance, while the cabin wraps you in handcrafted Italian luxury.',
-    specs: { power:'666 hp', acceleration:'0–100 in 3.5s', topSpeed:'305 km/h' },
-    features: ['Twin-Turbo V8', 'Adaptive Air Suspension', 'Carbon Ceramic Brakes', 'Bang & Olufsen Audio', 'Lamborghini Infotainment']
-  },
-  'Lamborghini Urus': {
-    desc: 'The original Lamborghini Urus redefined what an SUV could be. A raging bull in a business suit — its 4.0-litre twin-turbo V8 unleashes 650 hp while the interior delivers Italian craftsmanship and cutting-edge technology in equal measure.',
-    specs: { power:'650 hp', acceleration:'0–100 in 3.6s', topSpeed:'305 km/h' },
-    features: ['Twin-Turbo V8', 'Torsen Centre Differential', 'Active Roll Stabilisation', 'Panoramic Roof', 'Sport Exhaust']
-  },
-  'Lamborghini Huracán STO': {
-    desc: 'The Huracán STO (Super Trofeo Omologata) brings full motorsport technology to the road. Born from Lamborghini\'s GT3 racing programme, it features a one-piece carbon fibre hood/front wings and a rear wing generating massive downforce — a race car with licence plates.',
-    specs: { power:'640 hp', acceleration:'0–100 in 3.0s', topSpeed:'310 km/h' },
-    features: ['V10 Naturally Aspirated', 'Full Carbon Fibre Body', 'Race-spec Aerodynamics', 'Track-Focused Suspension', 'Pirelli P Zero Trofeo R']
-  },
-  'Rolls-Royce Cullinan': {
-    desc: 'The Rolls-Royce Cullinan is the pinnacle of luxury SUVs — effortless, imperious, and utterly serene. Named after the largest flawless diamond ever discovered, it transports its occupants in absolute silence and sumptuous comfort, no matter where the journey takes them.',
-    specs: { power:'571 hp', acceleration:'0–100 in 5.2s', topSpeed:'250 km/h' },
-    features: ['6.75L Twin-Turbo V12', 'Starlight Headliner', 'Rear Theatre Suite', 'Magic Carpet Ride', 'Bespoke Craftsmanship']
-  },
-  'Mercedes Brabus': {
-    desc: 'A BRABUS-tuned Mercedes is in a league of its own — the ultimate expression of German engineering pushed beyond factory limits. Extensive performance modifications, bespoke carbon aero bodywork, and an opulent interior make every drive an event.',
-    specs: { power:'900+ hp', acceleration:'0–100 in 3.2s', topSpeed:'330 km/h' },
-    features: ['BRABUS Powerkit', 'Carbon Fibre Aero Package', 'BRABUS Monoblock Wheels', 'Custom Interior', 'Sport Exhaust System']
-  },
-  'Mercedes GLS 600': {
-    desc: 'The Mercedes-Maybach GLS 600 redefines what a luxury SUV means. The rear seats recline like first-class aeroplane thrones, the 48V suspension actively levels the car, and the cabin is finished with exquisite Nappa leather and real wood veneers.',
-    specs: { power:'550 hp', acceleration:'0–100 in 4.9s', topSpeed:'250 km/h' },
-    features: ['48V E-Active Body Control', 'Executive Rear Seats', 'Burmester 4D Surround Sound', 'Rear-Axle Steering', 'Maybach Bespoke Interior']
-  },
-  'Mercedes G63': {
-    desc: 'The Mercedes-AMG G 63 is an icon — a military-grade off-roader transformed into a luxury street titan. Its hand-built 4.0-litre V8 biturbo produces a thundering 585 hp, while the boxy silhouette commands attention on every Dubai boulevard.',
-    specs: { power:'585 hp', acceleration:'0–100 in 4.5s', topSpeed:'220 km/h' },
-    features: ['AMG 4.0L V8 Biturbo', 'Three Locking Differentials', 'AMG SPEEDSHIFT', 'Burmester Surround Sound', 'AMG Ride Control+']
-  },
-  'Mercedes SL63': {
-    desc: 'The Mercedes-AMG SL 63 is the reinvention of an icon. The new SL blends grand touring refinement with true AMG performance — a fabric roof that opens in seconds, a rear-axle steering system, and a handcrafted V8 that sings all the way to 7,200 rpm.',
-    specs: { power:'585 hp', acceleration:'0–100 in 3.6s', topSpeed:'315 km/h' },
-    features: ['AMG V8 Biturbo', 'AMG Active Ride Control', 'Fabric Soft Top', 'Rear-Axle Steering', 'AMG Performance Seats']
-  },
-  'Mercedes S580': {
-    desc: 'The Mercedes-Benz S 580 is the benchmark of luxury sedans. Every conceivable comfort technology converges here: E-Active Body Control, rear-axle steering, MBUX Hyperscreen, and a rear-seat environment that rivals a five-star hotel suite.',
-    specs: { power:'503 hp', acceleration:'0–100 in 4.4s', topSpeed:'250 km/h' },
-    features: ['4.0L V8 Biturbo', 'E-Active Body Control', 'MBUX Hyperscreen', 'Burmester High-End 3D', 'Rear Executive Package']
-  },
-  'Mercedes E-350': {
-    desc: 'The Mercedes-Benz E-Class combines understated elegance with the latest technology. The E 350 strikes the perfect balance between sport and comfort, with a refined turbocharged six-cylinder and a cabin filled with Mercedes-Benz\'s most advanced driver assistance systems.',
-    specs: { power:'299 hp', acceleration:'0–100 in 6.0s', topSpeed:'250 km/h' },
-    features: ['Turbocharged Inline-6', 'MBUX Infotainment', 'Burmester Sound System', 'Air Body Control Suspension', 'Widescreen Cockpit']
-  },
-  'Mercedes C300': {
-    desc: 'The latest Mercedes-Benz C-Class is a technological marvel in a compact package. Inspired directly by the S-Class, the C 300 features a vertical centre display, MBUX second-generation system, and a turbocharged four-cylinder with mild-hybrid assist.',
-    specs: { power:'255 hp', acceleration:'0–100 in 6.0s', topSpeed:'250 km/h' },
-    features: ['Mild-Hybrid 48V System', 'MBUX 2nd Gen', 'Panoramic Sunroof', 'AMG Line Exterior', 'Digital Light Headlamps']
-  },
-  'Mercedes C-43': {
-    desc: 'The Mercedes-AMG C 43 is the definition of a sleeper — understated from the outside, ferocious from the inside. Its new turbocharged inline-6 with electric exhaust-gas turbocharger and 48V EQ Boost produces 402 hp and a throaty AMG exhaust note.',
-    specs: { power:'402 hp', acceleration:'0–100 in 4.6s', topSpeed:'250 km/h' },
-    features: ['AMG Turbocharged I6', 'AMG Ride Control+', 'AMG Performance Exhaust', 'Drift Mode', 'AMG Track Pace']
-  },
-  'Ferrari Portofino M': {
-    desc: 'The Ferrari Portofino M is the definitive open-air Ferrari experience. The \'M\' brings substantial upgrades — a new 8-speed DCT, five driving modes, and sharper aerodynamics. With the roof down and the V8 singing, few experiences compare.',
-    specs: { power:'620 hp', acceleration:'0–100 in 3.45s', topSpeed:'320 km/h' },
-    features: ['3.9L Twin-Turbo V8', 'Retractable Hard Top', 'Ferrari Dynamic Enhancer+', 'Magnetic Ride Control', 'Ferrari Infotainment 3']
-  },
-  'Ferrari F8 Spider': {
-    desc: 'The Ferrari F8 Spider puts the most powerful V8 in Ferrari history under your foot, and the sky above your head. The retractable hard top stows away in just 14 seconds, and the mid-mounted twin-turbo V8 delivers a symphony of sound.',
-    specs: { power:'710 hp', acceleration:'0–100 in 2.9s', topSpeed:'340 km/h' },
-    features: ['3.9L Twin-Turbo V8', 'Retractable Hard Top', 'S-Duct Front Aero', 'Ferrari Side Slip Control 6.1', 'Carbon Racing Seats']
-  },
-  'Ferrari 296 GTB': {
-    desc: 'The Ferrari 296 GTB introduces a new chapter — Ferrari\'s first road car with a turbocharged V6. But this is no ordinary V6: paired with an electric motor to produce 830 hp, it revs to 8,000 rpm and redefines what a mid-engined sports car can feel like.',
-    specs: { power:'830 hp', acceleration:'0–100 in 2.9s', topSpeed:'330 km/h' },
-    features: ['Plug-In Hybrid V6', 'Active Aerodynamics', 'Ferrari Dynamic Enhancer+', '25 km EV Range', 'Carbon Fibre Shell']
-  },
-  'Porsche GT3 RS': {
-    desc: 'The Porsche 911 GT3 RS is the most extreme road-legal 911 ever built. Derived directly from endurance racing, it features active aerodynamics generating up to 409 kg of downforce, a 525 hp naturally-aspirated flat-six, and a PDK gearbox that shifts faster than thought.',
-    specs: { power:'525 hp', acceleration:'0–100 in 3.2s', topSpeed:'296 km/h' },
-    features: ['NA 4.0L Flat-Six', 'Active Aero Package', 'PDCC Sport', 'Magnesium Wheels', 'Full Roll Cage Option']
-  },
-  'Porsche 911 Carrera S': {
-    desc: 'The Porsche 911 Carrera S is the purest driver\'s car in production. Decades of refinement have produced something sublime — a rear-engine layout that defies physics, a flat-six that rewards revs, and handling so intuitive it becomes an extension of your mind.',
-    specs: { power:'450 hp', acceleration:'0–100 in 3.7s', topSpeed:'308 km/h' },
-    features: ['Twin-Turbo Flat-Six', 'Sport Chrono Package', 'PASM Sport Suspension', 'Rear-Axle Steering', 'Porsche Torque Vectoring']
-  },
-  'Porsche 911': {
-    desc: 'The Porsche 911 is the original sports car icon — 60 years of continuous evolution producing a machine that is simultaneously exotic and everyday. Its distinctive silhouette, rear-engine character, and sublime chassis dynamics remain unmatched.',
-    specs: { power:'385 hp', acceleration:'0–100 in 4.2s', topSpeed:'293 km/h' },
-    features: ['Twin-Turbo Flat-Six', 'PDK 8-Speed', 'Sport Chrono', 'PASM Suspension', 'Rear Spoiler']
-  },
-  'Bentley Bentayga S': {
-    desc: 'The Bentley Bentayga S is the sport variant of the world\'s finest luxury SUV. Firmer suspension, 22-inch dark tinted wheels, and an S-specific interior distinguish it from the standard car, while the twin-turbo V8 delivers effortless, cultured performance.',
-    specs: { power:'542 hp', acceleration:'0–100 in 4.5s', topSpeed:'290 km/h' },
-    features: ['Twin-Turbo V8', 'Bentley Dynamic Ride', 'Naim Premium Audio', 'All-Terrain Specification', 'Mulliner Interior']
-  },
-  'Range Rover SVR': {
-    desc: 'The Range Rover Sport SVR is the most powerful Land Rover ever made — a 575 hp supercharged V8 in a luxury SUV body. It holds lap records at the Nürburgring for production SUVs and remains one of the most viscerally exciting vehicles money can buy.',
-    specs: { power:'575 hp', acceleration:'0–100 in 4.3s', topSpeed:'283 km/h' },
-    features: ['Supercharged V8', 'SVR Aerodynamic Pack', 'Carbon Ceramic Brakes', 'Active Exhaust', 'Configurable Dynamics']
-  },
-  'Range Rover Sport': {
-    desc: 'The Range Rover Sport combines genuine off-road capability with a dynamic road character that\'s rare among luxury SUVs. Its sophisticated air suspension, terrain response system, and sumptuous interior make it the all-rounder of choice for Dubai\'s roads.',
-    specs: { power:'530 hp', acceleration:'0–100 in 4.5s', topSpeed:'250 km/h' },
-    features: ['Mild-Hybrid System', 'Terrain Response 2', 'Pixel-Laser LED', 'Pivi Pro Infotainment', 'SV Bespoke Options']
-  },
-  'Range Rover Velar': {
-    desc: 'The Range Rover Velar is a study in restraint — a beautifully minimalist luxury SUV that strips away excess to reveal pure form. Its flush door handles, retractable vents, and dual touchscreen interior create an interior unlike anything else on the road.',
-    specs: { power:'400 hp', acceleration:'0–100 in 5.3s', topSpeed:'250 km/h' },
-    features: ['Flush Door Handles', 'Touch Pro Duo', 'Configurable Ambient Lighting', 'Air Suspension', 'Pixel-Laser Headlights']
-  },
-  'Land Rover Defender': {
-    desc: 'The new Land Rover Defender is the definitive adventure SUV — reimagined for the 21st century with modern technology and safety systems, yet retaining the Defender\'s legendary go-anywhere attitude. In Dubai, it\'s equally at home crossing dunes or parking at a five-star hotel.',
-    specs: { power:'400 hp', acceleration:'0–100 in 5.4s', topSpeed:'209 km/h' },
-    features: ['Terrain Response 2', 'Air Suspension', 'Wade Sensing', 'Pivi Pro Navigation', 'Country Commander Pack']
-  },
-  'Nissan Patrol': {
-    desc: 'The Nissan Patrol is the undisputed king of Dubai roads — a full-size SUV with the presence to match any supercar. The 2026 model brings a completely redesigned interior, advanced infotainment, and the legendary 5.6-litre V8 that makes it effortless across any terrain.',
-    specs: { power:'400 hp', acceleration:'0–100 in 6.5s', topSpeed:'210 km/h' },
-    features: ['5.6L V8 Petrol', 'Hydraulic Body Motion Control', '13-Speaker Bose Audio', 'Terrain Mode Selector', 'Advanced 4x4 System']
-  },
-  'GMC Yukon Denali': {
-    desc: 'The GMC Yukon Denali is the American answer to luxury full-size SUV domination — enormous presence, a plush three-row cabin, and a 6.2-litre V8 that makes light work of any distance. The Denali trim adds real wood, real metal, and real luxury.',
-    specs: { power:'420 hp', acceleration:'0–100 in 6.1s', topSpeed:'200 km/h' },
-    features: ['6.2L V8 EcoTec3', 'Magnetic Ride Control', 'Super Cruise', 'Bose Premium Audio', 'Power Retractable Steps']
-  },
-  'Cadillac Escalade': {
-    desc: 'The Cadillac Escalade is a rolling statement of American luxury — one of the most recognisable vehicles on earth. Its ultra-wide OLED curved display, Magnetic Ride Control, and AKG Studio Reference Audio system deliver a first-class experience at every turn.',
-    specs: { power:'420 hp', acceleration:'0–100 in 6.0s', topSpeed:'210 km/h' },
-    features: ['6.2L V8 EcoTec3', '38-Inch OLED Display', 'AKG 36-Speaker Audio', 'Magnetic Ride Control', 'Super Cruise Driver Assist']
-  },
-  'Chevrolet Corvette': {
-    desc: 'The C8 Chevrolet Corvette is a revolution — America\'s first mid-engine Corvette. The 6.2-litre flat-plane crank V8 sits just behind the driver, delivering razor-sharp handling and exotic supercar dynamics at a fraction of the price. Unmistakable in Blue.',
-    specs: { power:'495 hp', acceleration:'0–100 in 2.9s', topSpeed:'312 km/h' },
-    features: ['6.2L Mid-Mounted V8', 'Flat-Plane Crank', 'Magnetic Ride Control', 'Bose Performance Audio', 'Performance Data Recorder']
-  },
-  'BMW 740': {
-    desc: 'The BMW 7 Series represents the pinnacle of BMW engineering — a full-size luxury sedan that drives like a sports car. The 740i brings a smooth turbocharged inline-six, executive rear seating, and BMW\'s most advanced driver assistance suite yet.',
-    specs: { power:'375 hp', acceleration:'0–100 in 4.9s', topSpeed:'250 km/h' },
-    features: ['Turbocharged Inline-6', 'Executive Lounge Seating', 'BMW Theatre Screen', 'Integral Active Steering', 'Bowers & Wilkins Diamond Audio']
-  },
-  'BMW 530': {
-    desc: 'The BMW 5 Series is the definitive business sedan — sporty without compromise, refined without dullness. The 530i\'s turbocharged four-cylinder is punchy and efficient, and the latest iDrive 8 brings the most intuitive BMW infotainment experience yet.',
-    specs: { power:'252 hp', acceleration:'0–100 in 6.1s', topSpeed:'250 km/h' },
-    features: ['TwinPower Turbo I4', 'iDrive 8', 'Parking Assistant Pro', 'Panoramic Roof', 'Comfort Access']
-  },
-  'BMW X2': {
-    desc: 'The all-new BMW X2 is a bold, expressive crossover that refuses to blend in. Completely reinvented for 2026, it features a sportier exterior, elevated interior quality, and a range of efficient turbocharged engines suited to Dubai\'s urban and highway demands.',
-    specs: { power:'218 hp', acceleration:'0–100 in 7.2s', topSpeed:'235 km/h' },
-    features: ['TwinPower Turbo', 'Curved Display', 'xDrive AWD', 'Sport Line Exterior', 'Panoramic Sunroof']
-  },
-  'Audi RS3': {
-    desc: 'The Audi RS3 is a wolf in wolf\'s clothing — it makes no pretence at being anything other than a performance machine. Its 2.5-litre five-cylinder engine produces a howl unlike any other car, and its torque-vectoring rear axle gives it handling that shames true sports cars.',
-    specs: { power:'400 hp', acceleration:'0–100 in 3.8s', topSpeed:'290 km/h' },
-    features: ['5-Cylinder TFSI', 'RS Torque Splitter', 'Carbon Ceramic Brakes', 'RS Sports Exhaust', 'Drift Mode']
-  },
-  'Audi S3': {
-    desc: 'The Audi S3 is a subtly spectacular compact sports sedan — refined enough for daily commuting, sharp enough to embarrass sports cars. The 2.0-litre TFSI and quattro all-wheel drive deliver all-weather capability and genuine driving pleasure.',
-    specs: { power:'310 hp', acceleration:'0–100 in 4.8s', topSpeed:'250 km/h' },
-    features: ['2.0L TFSI Turbo', 'quattro AWD', 'S Sport Suspension', 'Virtual Cockpit Plus', 'S-specific Interior']
-  },
-  'Audi A3': {
-    desc: 'The Audi A3 is the entry point to the Audi family — and a very compelling one. Its premium build quality, elegant interior with the MMI touch display, and efficient turbocharged engine make it the most refined compact sedan available for daily use in Dubai.',
-    specs: { power:'150 hp', acceleration:'0–100 in 8.4s', topSpeed:'225 km/h' },
-    features: ['1.5L TFSI Turbo', 'MMI Navigation Plus', 'Wireless Charging', 'LED Matrix Headlights', 'Audi Pre Sense']
-  },
-  'Audi Q3': {
-    desc: 'The Audi Q3 combines the practicality of a compact SUV with Audi\'s signature build quality and technology. Its confident stance, well-appointed interior, and composed driving dynamics make it an ideal choice for navigating Dubai in style.',
-    specs: { power:'190 hp', acceleration:'0–100 in 7.3s', topSpeed:'220 km/h' },
-    features: ['2.0L TFSI Turbo', 'quattro AWD', 'Virtual Cockpit', 'Panoramic Sunroof', 'Audi Pre Sense Front']
-  },
-  'Jetour Traveller': {
-    desc: 'The Jetour Traveller is a premium MPV purpose-built for comfortable group travel. Its spacious seven-seat cabin, refined ride quality, and comprehensive technology suite make it the smart choice for family trips, airport runs, or extended journeys around Dubai.',
-    specs: { power:'197 hp', acceleration:'0–100 in 9.5s', topSpeed:'190 km/h' },
-    features: ['Turbocharged Engine', '7-Seat Configuration', 'Electric Sliding Doors', 'Large Panoramic Roof', 'Captain Seats Row 2']
-  },
-  'Jetour X70': {
-    desc: 'The Jetour X70 is a well-equipped mid-size SUV offering genuine value and comfort. With its modern styling, spacious interior, and turbocharged powertrain, it represents a practical and stylish option for daily driving and family use in Dubai.',
-    specs: { power:'197 hp', acceleration:'0–100 in 9.8s', topSpeed:'185 km/h' },
-    features: ['1.6T Turbocharged Engine', 'LED Headlights', 'Large Touchscreen', 'ADAS Safety Suite', 'Panoramic Sunroof']
-  },
-  'Chevrolet Captiva': {
-    desc: 'The Chevrolet Captiva is a practical, well-rounded SUV that combines a spacious cabin with modern features at an accessible price point. Perfect for group travel, family trips, or exploring Dubai with comfort and confidence.',
-    specs: { power:'163 hp', acceleration:'0–100 in 10.0s', topSpeed:'185 km/h' },
-    features: ['Turbocharged Engine', '7-Seat Capacity', 'Apple CarPlay/Android Auto', 'Rear Camera', 'Cruise Control']
-  },
-  'Hyundai Sonata': {
-    desc: 'The Hyundai Sonata brings sculptural design and intelligent technology to the mid-size sedan segment. Its sweeping fastback silhouette, 10.25-inch infotainment screen, and driver-assist suite make it a compelling choice for business and leisure travel alike.',
-    specs: { power:'191 hp', acceleration:'0–100 in 7.8s', topSpeed:'210 km/h' },
-    features: ['2.5L Turbocharged', 'LeatherEx Interior', 'Bose Premium Audio', 'Heads-Up Display', 'Remote Smart Parking']
-  }
-};
+
+
+
+var CARS = [
+  {name:'McLaren Artura',          year:'',     color:'Orange',     cat:'supercar', img:'img_mclaren.jpg'},
+  {name:'Lamborghini Urus',        year:'2021', color:'Orange',     cat:'supercar', img:'img_urus.jpg'},
+  {name:'Lamborghini Huracán STO', year:'2022', color:'Yellow', cat:'supercar', img:'img_huracan.jpg'},
+  {name:'Rolls-Royce Cullinan',    year:'2024', color:'White',      cat:'luxury',   img:'img_rolls.jpg'},
+  {name:'Mercedes Brabus',         year:'2024', color:'Gray',       cat:'luxury',   img:'img_brabus.jpg'},
+  {name:'Mercedes GLS 600',        year:'2022', color:'Blue',       cat:'suv',      img:'img_gls600.jpg'},
+  {name:'Mercedes G63',            year:'2025', color:'Black',      cat:'suv',      img:'img_g63_2025.jpg'},
+  {name:'Mercedes SL63',           year:'',     color:'Gray',       cat:'luxury',   img:'img_sl63.jpg'},
+  {name:'Mercedes E200',          year:'2022', color:'White',      cat:'sedan',    img:'img_mercedes_e200.jpg'},
+  {name:'Mercedes C300',           year:'2024', color:'White',      cat:'sedan',    img:'img_c300.jpg'},
+  {name:'Ferrari Portofino M',     year:'',     color:'Red',        cat:'supercar', img:'img_ferrari_portofino.jpg'},
+  {name:'Ferrari F8 Spider',       year:'',     color:'Red',        cat:'supercar', img:'img_ferrari_f8.jpg'},
+  {name:'Porsche GT3 RS',          year:'2024', color:'Blue',       cat:'supercar', img:'img_gt3rs.jpg'},
+  {name:'Porsche 911 Carrera S',   year:'2024', color:'Baby Blue',  cat:'supercar', img:'img_porsche_carrera.jpg'},
+  {name:'Bentley Bentayga S',      year:'2022', color:'Dark Blue',  cat:'luxury',   img:'img_bentley.jpg'},
+  {name:'Range Rover SVR',         year:'',     color:'Black',      cat:'suv',      img:'img_rr_svr.jpg'},
+  {name:'Range Rover Sport',       year:'',     color:'Gray',       cat:'suv',      img:'img_rr_sport.jpg'},
+  {name:'Land Rover Defender',     year:'2024', color:'Black',      cat:'suv',      img:'img_defender.jpg'},
+  {name:'Nissan Patrol',           year:'2026', color:'White',      cat:'suv',      img:'img_patrol.jpg'},
+  {name:'GMC Yukon Denali',        year:'2026', color:'Black',      cat:'suv',      img:'img_gmc_yukon.jpg'},
+  {name:'Cadillac Escalade',       year:'2025', color:'Black',      cat:'suv',      img:'img_escalade_2025.jpg'},
+  {name:'Cadillac Escalade',       year:'2024', color:'White',      cat:'suv',      img:'img_escalade_2024.jpg'},
+  {name:'Chevrolet Corvette',      year:'2024', color:'Blue',       cat:'supercar', img:'img_corvette.jpg'},
+  {name:'BMW 430i Convertible',    year:'',     color:'Black',      cat:'sedan',    img:'img_bmw_430i.jpg'},
+  {name:'BMW 530',                 year:'2024', color:'Black',      cat:'sedan',    img:'img_bmw_520.jpg'},
+  {name:'Audi RS3',                year:'2024', color:'Green',      cat:'sedan',    img:'img_rs3.jpg'},
+  {name:'Audi A3',                 year:'',     color:'Black',      cat:'sedan',    img:'img_audi_a3.jpg'},
+  {name:'Audi Q3',                 year:'',     color:'White',      cat:'suv',      img:'img_audi_q3.jpg'},
+  {name:'Chevrolet Captiva',       year:'',     color:'Black',      cat:'suv',      img:'img_captiva.jpg'},
+];
 
 var CAT_LABELS = {supercar:'Supercar', luxury:'Luxury', suv:'SUV', sedan:'Sedan'};
 var currentFilter = 'all';
 var visibleCount  = 9;
-
-var CARS = [
-  {name:'McLaren Artura',          year:'',     color:'Orange',     cat:'supercar'},
-  {name:'Lamborghini SVJ',         year:'',     color:'',           cat:'supercar'},
-  {name:'Lamborghini Urus S',      year:'',     color:'',           cat:'supercar'},
-  {name:'Lamborghini Urus',        year:'2021', color:'Orange',     cat:'supercar'},
-  {name:'Lamborghini Huracán STO', year:'2022', color:'Yellow',     cat:'supercar'},
-  {name:'Rolls-Royce Cullinan',    year:'2025', color:'White',      cat:'luxury'},
-  {name:'Rolls-Royce Cullinan',    year:'2024', color:'Black',      cat:'luxury'},
-  {name:'Rolls-Royce Cullinan',    year:'2022', color:'Black',      cat:'luxury'},
-  {name:'Mercedes Brabus',         year:'2024', color:'Gray',       cat:'luxury'},
-  {name:'Mercedes GLS 600',        year:'2022', color:'Blue',       cat:'suv'},
-  {name:'Mercedes G63',            year:'2025', color:'Black',      cat:'suv'},
-  {name:'Mercedes G63',            year:'2023', color:'Black',      cat:'suv'},
-  {name:'Mercedes G63',            year:'2020', color:'',           cat:'suv'},
-  {name:'Mercedes SL63',           year:'',     color:'Gray',       cat:'luxury'},
-  {name:'Mercedes S580',           year:'2023', color:'White',      cat:'sedan'},
-  {name:'Mercedes E-350',          year:'2022', color:'White',      cat:'sedan'},
-  {name:'Mercedes C300',           year:'2024', color:'White',      cat:'sedan'},
-  {name:'Mercedes C-43',           year:'2024', color:'Red',        cat:'sedan'},
-  {name:'Ferrari Portofino M',     year:'',     color:'Red',        cat:'supercar'},
-  {name:'Ferrari F8 Spider',       year:'',     color:'Red',        cat:'supercar'},
-  {name:'Ferrari 296 GTB',         year:'2024', color:'',           cat:'supercar'},
-  {name:'Porsche GT3 RS',          year:'2024', color:'Blue',       cat:'supercar'},
-  {name:'Porsche 911 Carrera S',   year:'2024', color:'Baby Blue',  cat:'supercar'},
-  {name:'Porsche 911',             year:'',     color:'',           cat:'supercar'},
-  {name:'Bentley Bentayga S',      year:'2022', color:'Dark Blue',  cat:'luxury'},
-  {name:'Range Rover SVR',         year:'',     color:'Black',      cat:'suv'},
-  {name:'Range Rover Sport',       year:'',     color:'Gray',       cat:'suv'},
-  {name:'Range Rover Velar',       year:'2025', color:'Gray',       cat:'suv'},
-  {name:'Land Rover Defender',     year:'2024', color:'Black',      cat:'suv'},
-  {name:'Land Rover Defender',     year:'2023', color:'Black',      cat:'suv'},
-  {name:'Nissan Patrol',           year:'2026', color:'White',      cat:'suv'},
-  {name:'GMC Yukon Denali',        year:'2026', color:'Black',      cat:'suv'},
-  {name:'Cadillac Escalade',       year:'2025', color:'Black',      cat:'suv'},
-  {name:'Cadillac Escalade',       year:'2024', color:'White',      cat:'suv'},
-  {name:'Chevrolet Corvette',      year:'2024', color:'Blue',       cat:'supercar'},
-  {name:'BMW 740',                 year:'2023', color:'Black',      cat:'sedan'},
-  {name:'BMW 530',                 year:'2024', color:'Black',      cat:'sedan'},
-  {name:'BMW X2',                  year:'2026', color:'Gray',       cat:'suv'},
-  {name:'Audi RS3',                year:'2024', color:'Green',      cat:'sedan'},
-  {name:'Audi S3',                 year:'2024', color:'White',      cat:'sedan'},
-  {name:'Audi A3',                 year:'',     color:'Black',      cat:'sedan'},
-  {name:'Audi Q3',                 year:'',     color:'White',      cat:'suv'},
-  {name:'Jetour Traveller',        year:'2025', color:'Black',      cat:'suv'},
-  {name:'Jetour X70',              year:'2023', color:'',           cat:'suv'},
-  {name:'Chevrolet Captiva',       year:'',     color:'Black',      cat:'suv'},
-  {name:'Hyundai Sonata',          year:'2021', color:'White',      cat:'sedan'}
-];
 
 function pickImg(name) {
   var n = name.toLowerCase();
   if (n.includes('mclaren'))            return 'img_mclaren.jpg';
   if (n.includes('rolls') || n.includes('cullinan')) return 'img_rolls.jpg';
   if (n.includes('brabus'))             return 'img_brabus.jpg';
-  if (n.includes('urus s'))             return 'img_urus.jpg';
   if (n.includes('urus'))               return 'img_urus.jpg';
-  if (n.includes('hurac') || n.includes('huracan') || n.includes('huracán')) return 'img_huracan.jpg';
+  if (n.includes('hurac') || n.includes('huracan')) return 'img_huracan.jpg';
   if (n.includes('svj'))                return 'img_huracan.jpg';
+  if (n.includes('lamborghini'))        return 'img_urus.jpg';
   if (n.includes('ferrari portofino'))  return 'img_ferrari_portofino.jpg';
   if (n.includes('ferrari f8'))         return 'img_ferrari_f8.jpg';
   if (n.includes('ferrari'))            return 'img_ferrari_f8.jpg';
@@ -594,7 +324,7 @@ function pickImg(name) {
   if (n.includes('g63') && n.includes('2025')) return 'img_g63_2025.jpg';
   if (n.includes('g63'))                return 'img_g63.jpg';
   if (n.includes('s580'))               return 'img_sl63.jpg';
-  if (n.includes('e-350') || n.includes('e200') || n.includes('e 200')) return 'img_mercedes_e200.jpg';
+  if (n.includes('e200') || n.includes('e-350') || n.includes('e 200')) return 'img_mercedes_e200.jpg';
   if (n.includes('c300') || n.includes('c-43')) return 'img_c300.jpg';
   if (n.includes('mercedes'))           return 'img_mercedes_e200.jpg';
   if (n.includes('bentley'))            return 'img_bentley.jpg';
@@ -605,8 +335,8 @@ function pickImg(name) {
   if (n.includes('velar'))              return 'img_rr_sport.jpg';
   if (n.includes('range rover'))        return 'img_rr_sport.jpg';
   if (n.includes('yukon'))              return 'img_gmc_yukon.jpg';
-  if (n.includes('escalade 2025') || (n.includes('escalade') && n.includes('2025'))) return 'img_escalade_2025.jpg';
-  if (n.includes('escalade 2024') || (n.includes('escalade') && n.includes('2024'))) return 'img_escalade_2024.jpg';
+  if (n.includes('escalade 2025') || n.includes('escalade') && n.includes('2025')) return 'img_escalade_2025.jpg';
+  if (n.includes('escalade 2024') || n.includes('escalade') && n.includes('2024')) return 'img_escalade_2024.jpg';
   if (n.includes('escalade'))           return 'img_escalade_2025.jpg';
   if (n.includes('corvette'))           return 'img_corvette.jpg';
   if (n.includes('rs3'))                return 'img_rs3.jpg';
@@ -621,21 +351,7 @@ function pickImg(name) {
   if (n.includes('captiva'))            return 'img_captiva.jpg';
   if (n.includes('gmc'))                return 'img_gmc_yukon.jpg';
   if (n.includes('nissan'))             return 'img_patrol.jpg';
-  if (n.includes('hyundai') || n.includes('sonata')) return 'img_mercedes_e200.jpg';
   return 'img_g63_2025.jpg';
-}
-
-// Look up details by matching car name (key lookup with fallback to partial match)
-function getDetails(name) {
-  if (CAR_DETAILS[name]) return CAR_DETAILS[name];
-  // Try partial match (e.g. "Mercedes G63" matches regardless of year)
-  var keys = Object.keys(CAR_DETAILS);
-  for (var i = 0; i < keys.length; i++) {
-    if (name.toLowerCase().includes(keys[i].toLowerCase()) || keys[i].toLowerCase().includes(name.toLowerCase())) {
-      return CAR_DETAILS[keys[i]];
-    }
-  }
-  return null;
 }
 
 function renderCards() {
@@ -645,23 +361,20 @@ function renderCards() {
   for (var i = 0; i < filtered.length; i++) {
     var car = filtered[i];
     var vis = i < visibleCount ? ' visible' : '';
-    var imgSrc = pickImg(car.name + ' ' + car.year);
-    var yearStr = car.year ? car.year : '';
-    var colorStr = car.color ? car.color : '';
-    out += '<div class="car-card' + vis + '" data-cat="' + car.cat + '" data-idx="' + i + '" data-filter="' + currentFilter + '" onclick="openModal(this)">';
-    out += '<div class="car-image">';
+    var msg = 'Hi, I am interested in renting the ' + car.name + '. Please send details.';
+    var link = waUrl(msg);
+    out += '<div class="car-card' + vis + '" data-cat="' + car.cat + '">';
+    var imgSrc = pickImg(car.name);
+    out += '<div class="car-image" onclick="openModal(' + i + ')" style="cursor:pointer;">';
     out += '<img src="' + imgSrc + '" alt="' + car.name + '" loading="lazy">';
-    out += '<div class="car-overlay"><span class="car-overlay-label">View Details</span></div>';
     out += '</div>';
     out += '<div class="car-info">';
     out += '<div class="car-category">' + CAT_LABELS[car.cat] + '</div>';
     out += '<div class="car-name">' + car.name + '</div>';
-    if (yearStr || colorStr) {
-      out += '<div class="car-year-badge">' + [yearStr, colorStr].filter(Boolean).join(' · ') + '</div>';
-    }
     out += '<div class="car-divider"></div>';
-    out += '<div class="car-card-footer"><span class="book-link">View Details →</span></div>';
-    out += '</div></div>';
+    out += '<div class="car-card-footer">';
+    out += '<span class="book-link" style="cursor:pointer;" onclick="openModal(' + i + ')">View Details &rarr;</span>';
+    out += '</div></div></div>';
   }
   grid.innerHTML = out;
   document.getElementById('showMoreBtn').style.display = filtered.length > visibleCount ? 'inline-block' : 'none';
@@ -676,66 +389,118 @@ function filterCars(cat, el) {
 
 function showMore() { visibleCount += 9; renderCards(); }
 
-function openModal(el) {
-  var idx = parseInt(el.getAttribute('data-idx'));
-  var filter = el.getAttribute('data-filter');
-  var filtered = filter === 'all' ? CARS : CARS.filter(function(c) { return c.cat === filter; });
-  var car = filtered[idx];
+renderCards();
+
+// Car descriptions
+var DESCS = {
+  "McLaren Artura":        "The McLaren Artura is a high-performance hybrid supercar combining a twin-turbocharged V6 with an electric motor. With a combined output of over 680hp, it delivers a 0-100 km/h time of just 3 seconds while offering a more efficient and refined driving experience than any McLaren before it.",
+  "Lamborghini Urus":      "The Lamborghini Urus redefines the Super SUV segment. With a 4.0L twin-turbo V8 producing 650hp, it combines the soul of a supercar with the practicality of an SUV. Aggressive styling, a luxurious interior, and breathtaking performance make it the ultimate statement on Dubai roads.",
+  "Lamborghini Huracán STO": "The Huracan STO (Super Trofeo Omologata) is Lamborghini most track-focused road car. With 640hp, rear-wheel drive, and aerodynamics borrowed directly from motorsport, it is an unfiltered, visceral driving experience — street legal, track ready.",
+  "Rolls-Royce Cullinan":  "The Rolls-Royce Cullinan is the pinnacle of luxury SUVs. Handcrafted in Goodwood, England, it features a 6.75L twin-turbo V12, a sumptuous bespoke interior, and a ride quality so smooth it is often described as a magic carpet. The ultimate in effortless luxury.",
+  "Mercedes Brabus":       "The Brabus-tuned G-Wagen is an extreme performance machine. With the Brabus widebody kit, upgraded twin-turbo V8, and bespoke interior, it combines German engineering with unmatched presence. There is nothing subtle about arriving in a Brabus.",
+  "Mercedes GLS 600":      "The Mercedes-Maybach GLS 600 is the definition of a luxury family SUV. With the exclusive Maybach grille, 558hp twin-turbo V8, reclining rear seats, and a first-class cabin, it transports you in absolute comfort whether crossing the city or the desert.",
+  "Mercedes G63":          "The Mercedes-AMG G63 is an icon. With a handbuilt 4.0L twin-turbo V8 producing 585hp, the G-Wagen combines its legendary boxy design with breathtaking performance. In Dubai, it is the go-to symbol of power, prestige, and personality.",
+  "Mercedes SL63":         "The Mercedes-AMG SL63 is a grand tourer reimagined. With a 4.0L twin-turbo V8, retractable soft-top, and a stunning interior, it blends sports car thrills with open-air luxury. Perfect for cruising Dubai Corniche as the sun sets.",
+  "Mercedes E200":        "The Mercedes E-Class combines elegance with everyday practicality. A refined interior, advanced driver assistance systems, and smooth power delivery make it the ideal choice for business travel or leisure — comfort and class at every turn.",
+  "Mercedes C300":         "The Mercedes C300 offers premium German engineering in a compact package. With sharp styling, a turbocharged engine, and a tech-forward interior, it is the perfect blend of performance and sophistication for navigating Dubai in style.",
+  "Ferrari Portofino M":   "The Ferrari Portofino M is the most accessible Ferrari in the range, yet anything but ordinary. Its retractable hardtop, 620hp V8, and stunning Italian styling make it the perfect choice for a sunrise drive along Jumeirah Beach Road. Pure Ferrari, pure emotion.",
+  "Ferrari F8 Spider":     "The Ferrari F8 Spider is mid-engined perfection with its roof open to the sky. Its 720hp twin-turbo V8 delivers a soundtrack like nothing else on the road. With 0-100 km/h in 2.9 seconds and open-air drama, it is a complete sensory experience.",
+  "Porsche GT3 RS":        "The Porsche 911 GT3 RS is the most extreme road-legal 911 ever made. With a naturally aspirated 525hp flat-six, giant swan-neck rear wing, and DRS system, it is a race car with number plates. For those who demand the absolute limit of driving.",
+  "Porsche 911 Carrera S": "The Porsche 911 Carrera S is the benchmark sports car of our era. With a 450hp twin-turbo flat-six, iconic silhouette, and razor-sharp handling, it rewards the driver at every speed. In Dubai Blue, it is simply stunning.",
+  "Bentley Bentayga S":    "The Bentley Bentayga S combines breathtaking luxury with genuine sports SUV performance. With a 542hp twin-turbo V8, bespoke hand-stitched interior, and a chassis tuned for driver involvement, it proves that luxury and performance are not opposites.",
+  "Range Rover SVR":       "The Range Rover Sport SVR is the most powerful production Land Rover ever built. With a 575hp supercharged V8, aggressive bodywork, and the legendary all-terrain capability of a Range Rover, it dominates both the city and the sand dunes.",
+  "Range Rover Sport":     "The Range Rover Sport strikes the perfect balance between performance and luxury. With sophisticated air suspension, a powerful engine lineup, and a sleek fastback roofline, it is the most dynamic of all Range Rovers — equally at home on Sheikh Zayed Road or the desert.",
+  "Land Rover Defender":   "The Land Rover Defender is a modern icon. Completely reimagined yet unmistakably Defender, it combines rugged go-anywhere capability with genuine premium appointments. Whether in the city or off-road, it commands respect wherever it goes.",
+  "Nissan Patrol":         "The Nissan Patrol is the UAE most beloved SUV. Spacious, powerful, and supremely capable, it has conquered every terrain from urban highways to desert dunes. With a 400hp V8 and a cabin that seats eight in comfort, it is the ultimate family road warrior.",
+  "GMC Yukon Denali":      "The GMC Yukon Denali is American luxury at its grandest. With a bold presence, premium leather interior with up to nine seats, and a powerful V8, it is the go-to choice for group travel in total comfort. Large enough to make a statement, refined enough to mean it.",
+  "Cadillac Escalade":     "The Cadillac Escalade is a symbol of American prestige. With its dramatic exterior lighting, curved OLED interior display, and commanding road presence, it defines luxury full-size SUV ownership. Available in both stunning white and stealthy all-black.",
+  "Chevrolet Corvette":    "The Chevrolet Corvette C8 moved the engine to the middle and changed everything. With a 495hp flat-plane V8, 0-100 km/h in under 3 seconds, and supercar styling, it delivers Ferrari-rivalling performance at a fraction of the price — in vivid Rapid Blue.",
+  "BMW 430i Convertible":  "The BMW 4 Series Convertible combines open-air freedom with precise German driving dynamics. With the roof down, its turbocharged engine singing, and the Dubai skyline around you, it is one of the most enjoyable driving experiences available.",
+  "BMW 530":               "The BMW 5 Series is the executive saloon benchmark. Elegant styling, a refined interior with the latest BMW iDrive technology, and a smooth turbocharged engine make every journey feel first class. Perfect for airport runs or client meetings.",
+  "Audi RS3":              "The Audi RS3 is a sleeper that bites. Beneath its subtle sedan body hides a 400hp five-cylinder engine and Audi quattro all-wheel drive. 0-100 km/h in 3.8 seconds and a distinctive exhaust burble make it the most exciting compact sedan available.",
+  "Audi A3":               "The Audi A3 offers premium German quality in a compact, practical package. Clean lines, a refined interior with virtual cockpit, and efficient performance make it the smart choice for those who want Audi sophistication without compromise.",
+  "Audi Q3":               "The Audi Q3 combines compact SUV practicality with the premium quality Audi is known for. With its elevated driving position, well-appointed cabin, and confident road manners, it is a versatile and stylish choice for daily Dubai life.",
+  "Chevrolet Captiva":     "The Chevrolet Captiva offers practical family SUV value with modern styling and a well-equipped interior. Comfortable, efficient, and easy to drive in the city, it is the sensible choice for exploring Dubai without fuss.",
+  "Hyundai Sonata":        "The Hyundai Sonata is a modern mid-size sedan that punches well above its class. With bold styling, a spacious and well-finished interior, and efficient performance, it offers outstanding value for those who want comfort and style on a sensible budget."
+};
+
+var CAT_LABELS_FULL = {supercar:'Supercar', luxury:'Luxury', suv:'SUV', sedan:'Sedan'};
+var _filteredCache = [];
+
+function openModal(idx) {
+  var car = _filteredCache[idx];
   if (!car) return;
-
-  var details = getDetails(car.name);
-  var imgSrc = pickImg(car.name + ' ' + car.year);
-  var yearColor = [car.year, car.color].filter(Boolean).join(' · ');
-
-  document.getElementById('modalImg').src = imgSrc;
-  document.getElementById('modalImg').alt = car.name;
-  document.getElementById('modalCat').textContent = CAT_LABELS[car.cat];
+  var desc = DESCS[car.name] || ('The ' + car.name + ' is available for rental in Dubai. Contact us on WhatsApp for availability and pricing.');
+  document.getElementById('modalCat').textContent = CAT_LABELS_FULL[car.cat] || car.cat;
   document.getElementById('modalName').textContent = car.name;
-  document.getElementById('modalYearColor').textContent = yearColor;
-
-  if (details) {
-    document.getElementById('modalDesc').textContent = details.desc;
-    // Specs
-    var specs = details.specs;
-    document.getElementById('modalSpecs').innerHTML =
-      '<div class="spec-item"><div class="spec-label">Power</div><div class="spec-value">' + specs.power + '</div></div>' +
-      '<div class="spec-item"><div class="spec-label">Acceleration</div><div class="spec-value">' + specs.acceleration + '</div></div>' +
-      '<div class="spec-item"><div class="spec-label">Top Speed</div><div class="spec-value">' + specs.topSpeed + '</div></div>';
-    // Features
-    var featsHtml = '';
-    for (var f = 0; f < details.features.length; f++) {
-      featsHtml += '<span class="feature-tag">' + details.features[f] + '</span>';
-    }
-    document.getElementById('modalFeatures').innerHTML = featsHtml;
-  } else {
-    document.getElementById('modalDesc').textContent = 'A premium vehicle available for rental in Dubai. Contact us for full details and pricing.';
-    document.getElementById('modalSpecs').innerHTML = '';
-    document.getElementById('modalFeatures').innerHTML = '';
-  }
-
+  var sub = [];
+  if (car.year) sub.push(car.year);
+  if (car.color) sub.push(car.color);
+  document.getElementById('modalSub').textContent = sub.join(' · ');
+  document.getElementById('modalDesc').textContent = desc;
+  document.getElementById('modalImgEl').src = car.img || '';
+  document.getElementById('modalImgEl').alt = car.name;
+  // Specs
+  var specs = [
+    {label:'Category',    value: CAT_LABELS_FULL[car.cat] || car.cat},
+    {label:'Year',        value: car.year || 'Available'},
+    {label:'Colour',      value: car.color || 'Contact Us'},
+    {label:'Location',    value: 'Dubai, UAE'},
+    {label:'Delivery',    value: 'All Dubai'},
+    {label:'Availability',value: '24 / 7'}
+  ];
+  var specsHtml = '';
+  specs.forEach(function(s) {
+    specsHtml += '<div class="spec-box"><div class="spec-label">' + s.label + '</div><div class="spec-value">' + s.value + '</div></div>';
+  });
+  document.getElementById('modalSpecs').innerHTML = specsHtml;
   var msg = 'Hi, I am interested in renting the ' + car.name + (car.year ? ' (' + car.year + ')' : '') + '. Please send details and pricing.';
-  document.getElementById('modalWaBtn').href = waUrl(msg);
-
-  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('modalWA').href = waUrl(msg);
+  document.getElementById('carModal').style.display = 'block';
   document.body.style.overflow = 'hidden';
 }
 
-function closeModal(e) {
-  if (e.target === document.getElementById('modalOverlay')) {
-    closeModalBtn();
-  }
-}
-
-function closeModalBtn() {
-  document.getElementById('modalOverlay').classList.remove('open');
+function closeModal() {
+  document.getElementById('carModal').style.display = 'none';
   document.body.style.overflow = '';
 }
 
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeModalBtn();
+// Close on background click
+document.getElementById('carModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
 });
 
-renderCards();
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
 </script>
+
+<!-- CAR DETAIL MODAL -->
+<div id="carModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.92);overflow-y:auto;">
+  <div id="modalBox" style="max-width:780px;margin:60px auto;background:#1a1a1a;position:relative;padding:0 0 48px;">
+    <!-- Close button -->
+    <button onclick="closeModal()" style="position:absolute;top:20px;right:24px;background:none;border:none;color:#f5f5f0;font-size:28px;cursor:pointer;z-index:10;line-height:1;">&times;</button>
+    <!-- Image -->
+    <div id="modalImg" style="width:100%;aspect-ratio:16/9;overflow:hidden;background:#0d0d0d;">
+      <img id="modalImgEl" src="" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;">
+    </div>
+    <!-- Content -->
+    <div style="padding:36px 40px 0;">
+      <div id="modalCat" style="font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:#c9a84c;margin-bottom:12px;"></div>
+      <h2 id="modalName" style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;line-height:1;margin-bottom:8px;color:#f5f5f0;"></h2>
+      <div id="modalSub" style="font-size:12px;color:#888;margin-bottom:28px;letter-spacing:0.05em;"></div>
+      <div style="width:40px;height:1px;background:#c9a84c;opacity:0.4;margin-bottom:28px;"></div>
+      <p id="modalDesc" style="font-size:13px;line-height:1.9;color:#aaa;margin-bottom:36px;"></p>
+      <!-- Specs grid -->
+      <div id="modalSpecs" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:36px;"></div>
+      <!-- WhatsApp button -->
+      <a id="modalWA" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:12px;background:#25D366;color:#fff;padding:16px 40px;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;cursor:pointer;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enquire on WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
 </body>
 </html>
